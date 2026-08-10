@@ -310,11 +310,10 @@
     const wrap = $("#calc-fields");
     if (!wrap) return;
     const META = {
-      hcahps_discharge_info: { label: "How well the hospital explains discharge & home care", min: 70, max: 95, def: 86, step: 1 },
-      psi_90: { label: "Rate of avoidable safety problems (lower is better)", min: 0.7, max: 1.4, def: 1.0, step: 0.01 },
-      sir_mrsa: { label: "MRSA infection rate (lower is better)", min: 0, max: 2.5, def: 0.8, step: 0.05 },
-      sir_clabsi: { label: "Bloodstream infection rate (lower is better)", min: 0, max: 2.5, def: 0.8, step: 0.05 },
-      log_volume: { label: "How many patients the hospital treats", kind: "volume", min: 50, max: 8000, def: 1200, step: 50 },
+      hcahps_discharge_info: { label: "How well the hospital explains discharge &amp; home care", min: 72, max: 94, def: 86, step: 1 },
+      hcahps_recommend: { label: "Share of patients who would recommend the hospital", min: 72, max: 96, def: 87, step: 1 },
+      mort_hwm: { label: "Hospital-wide death rate (lower is better)", min: 2.8, max: 5.8, def: 4.1, step: 0.1 },
+      log_volume: { label: "How many patients the hospital treats", kind: "volume", min: 50, max: 5000, def: 660, step: 50 },
     };
     const state = {};
     model.numeric.forEach((f) => {

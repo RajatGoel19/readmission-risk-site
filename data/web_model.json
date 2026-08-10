@@ -1,65 +1,57 @@
 {
-  "intercept": 0.011747612313327709,
+  "intercept": 0.03307319111131436,
   "numeric": [
     {
       "name": "hcahps_discharge_info",
       "median": 86.0,
       "mean": 85.16448993999295,
       "scale": 3.6100688548269195,
-      "coef": -0.4387665710053447
+      "coef": -0.2990702770566092
     },
     {
-      "name": "psi_90",
-      "median": 0.96,
-      "mean": 0.9942640310624781,
-      "scale": 0.19047592177338357,
-      "coef": 0.07085647377318141
+      "name": "hcahps_recommend",
+      "median": 87.0,
+      "mean": 86.30956583127427,
+      "scale": 4.483389383284764,
+      "coef": -0.21858756877966565
     },
     {
-      "name": "sir_mrsa",
-      "median": 0.5905,
-      "mean": 0.642298446876103,
-      "scale": 0.4404019312748926,
-      "coef": 0.03686463513978559
-    },
-    {
-      "name": "sir_clabsi",
-      "median": 0.476,
-      "mean": 0.5237578538651606,
-      "scale": 0.40665697172633875,
-      "coef": 0.028197316278306028
+      "name": "mort_hwm",
+      "median": 4.1,
+      "mean": 4.1176844334627605,
+      "scale": 0.5477689595057976,
+      "coef": 0.09669192165836861
     },
     {
       "name": "log_volume",
       "median": 6.498282149476434,
       "mean": 6.298283232837135,
       "scale": 1.284974948436228,
-      "coef": 0.06717887855900759
+      "coef": 0.10280376444151047
     }
   ],
   "categorical": [
     {
       "name": "ownership",
       "levels": {
-        "Government - Federal": 0.38831345851017524,
-        "Government - Hospital District or Authority": -0.06635345610092923,
-        "Government - Local": 0.20954385161521716,
-        "Government - State": 0.04531067815997837,
-        "NA": 0.7795629969573923,
-        "Physician": -0.48172630810802763,
-        "Proprietary": 0.326584384250655,
-        "Tribal": -0.5911529576205371,
-        "Voluntary non-profit - Church": -0.3671560399105692,
-        "Voluntary non-profit - Other": -0.18441872372733037,
-        "Voluntary non-profit - Private": -0.051168729405886675
+        "Government - Federal": 0.44115023063756514,
+        "Government - Hospital District or Authority": -0.11615292138933496,
+        "Government - Local": 0.13544871966768748,
+        "Government - State": 0.16929780461217087,
+        "NA": 0.7404828290976967,
+        "Physician": -0.45013120550722485,
+        "Proprietary": 0.26255123626393256,
+        "Tribal": -0.5356024482305911,
+        "Voluntary non-profit - Church": -0.36282211959439203,
+        "Voluntary non-profit - Other": -0.2075516866493273,
+        "Voluntary non-profit - Private": -0.05388306124483265
       }
     }
   ],
   "feature_order": [
     "num__hcahps_discharge_info",
-    "num__psi_90",
-    "num__sir_mrsa",
-    "num__sir_clabsi",
+    "num__hcahps_recommend",
+    "num__mort_hwm",
     "num__log_volume",
     "cat__ownership_Government - Federal",
     "cat__ownership_Government - Hospital District or Authority",
