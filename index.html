@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-icon-152.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="css/style.css?v=mp22"/>
+<link rel="stylesheet" href="css/style.css?v=mp24"/>
 <script>document.documentElement.classList.add('fx');
 (function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <!-- Visit analytics: privacy-friendly, cookieless (GoatCounter).
@@ -92,16 +92,22 @@
   <div class="container">
     <div class="eyebrow">Find &amp; compare hospitals</div>
     <h2>Look up a hospital, and check your condition.</h2>
-    <p class="lead">Search by hospital name or your state. Then pick the condition you care about to see how often that hospital readmits those patients compared with what's expected.</p>
+    <p class="lead">Search by hospital name, city, ZIP code or state. Then pick the condition you care about to see how often that hospital readmits those patients compared with what&#39;s expected.</p>
 
     <div class="tool" style="margin-top:22px">
       <div class="bigsearch">
         <span class="search-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
-        <input type="text" id="search" placeholder="Type a hospital name or your state (e.g. &quot;Mount Sinai&quot;, &quot;Texas&quot;, &quot;OH&quot;)…" autocomplete="off"/>
+        <input type="text" id="search" placeholder="Hospital name, city, ZIP code or state (e.g. &quot;Mount Sinai&quot;, &quot;Albany&quot;, &quot;10021&quot;)…" autocomplete="off"/>
         <button type="button" class="search-clear" id="search-clear" aria-label="Clear search" hidden>&times;</button>
       </div>
+      <div class="search-tools">
+        <button type="button" class="nearbtn" id="near-me">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          Hospitals near me</button>
+        <span class="data-vintage">Official Medicare data &middot; FY2026 refresh</span>
+      </div>
       <div class="condbar" id="condbar"></div>
-      <div class="results-list" id="lookup-results"><div class="row muted"><span>Start typing a hospital name or your state above…</span></div></div>
+      <div class="results-list" id="lookup-results"><div class="row muted"><span>Start typing a hospital name, city or ZIP code above…</span></div></div>
       <div class="legend">
         <span><span class="dot-better"></span> Better than expected, readmits fewer patients</span>
         <span><span class="dot-avg"></span> About average</span>
@@ -352,8 +358,8 @@
     };
   })();
 </script>
-<script src="js/app.js?v=mp22"></script>
-<script src="js/fx.js?v=mp22" defer></script>
+<script src="js/app.js?v=mp24"></script>
+<script src="js/fx.js?v=mp24" defer></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {

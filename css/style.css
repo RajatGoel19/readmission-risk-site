@@ -404,3 +404,23 @@ html[data-theme="dark"] .ana-fill.good{background:#0c6e63;color:#eafffb}
 .ana-hl{margin:16px 0 0;padding:14px 16px;border-radius:10px;background:rgba(15,127,144,.09);font-size:.92rem;line-height:1.55}
 html[data-theme="dark"] .ana-hl{background:rgba(110,231,216,.10)}
 .tm-notice{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);font-size:.78rem;line-height:1.55;opacity:.9}
+
+/* Search tools row: near-me and the data vintage */
+.search-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px}
+.nearbtn{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card);color:var(--teal-d);font-size:.85rem;font-weight:600;cursor:pointer}
+.nearbtn:hover{background:rgba(15,127,144,.07)}
+.nearbtn:disabled{opacity:.6;cursor:default}
+.data-vintage{font-size:.78rem;color:var(--muted)}
+.near-note{padding:10px 14px;margin-bottom:10px;border-radius:9px;background:rgba(15,127,144,.08);font-size:.85rem}
+.linkbtn{background:none;border:0;padding:0;color:var(--teal-d);font:inherit;text-decoration:underline;cursor:pointer}
+/* "Can't find your hospital?" explainer in the empty state */
+.why-missing{margin-top:20px;text-align:left;max-width:640px;margin-left:auto;margin-right:auto;
+  border-top:1px solid var(--line);padding-top:14px}
+.why-missing summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--teal-d)}
+.why-missing p,.why-missing li{font-size:.85rem;color:var(--muted);line-height:1.6}
+.why-missing ul{margin:8px 0 8px 18px}
+.recent-lbl{margin-top:16px}
+.qchip.recent{opacity:.85}
+html[data-theme="dark"] .nearbtn:hover{background:rgba(110,231,216,.10)}
+html[data-theme="dark"] .near-note{background:rgba(110,231,216,.10)}
