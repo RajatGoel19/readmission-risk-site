@@ -19,6 +19,7 @@
   ];
   let selectedCond = "ALL";
   let FAC = [];
+  let nearMe = null;   // {lat, lon} once the user opts into geolocation
   // Anonymous engagement counters (never include search text or hospital names)
   const flags = {};
   const T = (n) => { try { if (window.track) window.track(n); } catch (e) {} };
@@ -38,8 +39,37 @@
   function matchHospital(f, q) {
     const code = STATE_CODES[q];
     if (code) return f.state && f.state.toUpperCase() === code;       // full state name
+    if (/^\d{3,5}$/.test(q)) return f.zip && f.zip.startsWith(q);      // ZIP, whole or prefix
     if (q.length === 2) return f.state && f.state.toLowerCase() === q; // 2-letter state code
-    return f.name && f.name.toLowerCase().includes(q);                 // hospital name
+    // Name or city. People search the place they live far more often than the
+    // state they live in, and city was the single biggest gap in the old matcher.
+    return (f.name && f.name.toLowerCase().includes(q))
+        || (f.city && f.city.toLowerCase().includes(q));
+  }
+
+  // Great-circle distance in miles, for "near me". Runs on ZIP-centroid
+  // coordinates shipped with the data, so no location ever leaves the browser.
+  function milesBetween(lat1, lon1, lat2, lon2) {
+    const R = 3958.8, rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+    const a = Math.sin(dLat / 2) ** 2
+            + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+
+  /* ---------- recent searches (localStorage, never any hospital data) ---------- */
+  const RECENT_KEY = "recentSearches";
+  function recentGet() {
+    try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]").slice(0, 5); }
+    catch (e) { return []; }
+  }
+  function recentAdd(q) {
+    if (!q || q.length < 3) return;
+    try {
+      const list = recentGet().filter((x) => x.toLowerCase() !== q.toLowerCase());
+      list.unshift(q);
+      localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 5)));
+    } catch (e) { /* private browsing, ignore */ }
   }
 
   // Reuse this script's ?v= tag to cache-bust the data files too, so a deploy
@@ -140,59 +170,133 @@
     );
     const inp = $("#search");
     const clr = $("#search-clear");
-    inp.addEventListener("input", () => { if (clr) clr.hidden = !inp.value; run(); });
-    if (clr) clr.addEventListener("click", () => { inp.value = ""; clr.hidden = true; inp.focus(); run(); });
+    let recentTimer = null;
+    inp.addEventListener("input", () => {
+      if (clr) clr.hidden = !inp.value;
+      run();
+      // Only remember a query once the user has stopped typing, otherwise every
+      // keystroke becomes a "recent search".
+      clearTimeout(recentTimer);
+      recentTimer = setTimeout(() => recentAdd(inp.value.trim()), 1500);
+    });
+    if (clr) clr.addEventListener("click", () => { inp.value = ""; clr.hidden = true; nearMe = null; inp.focus(); run(); });
+
+    // "Near me": browser geolocation, matched against ZIP-centroid coordinates
+    // already in the data. Nothing is sent anywhere.
+    const near = $("#near-me");
+    if (near) near.addEventListener("click", () => {
+      if (!navigator.geolocation) { near.textContent = "Location unavailable"; return; }
+      const original = near.innerHTML;
+      near.disabled = true; near.textContent = "Locating…";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          nearMe = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+          inp.value = ""; if (clr) clr.hidden = true;
+          near.disabled = false; near.innerHTML = original;
+          T("nearme"); run();
+        },
+        () => { near.disabled = false; near.innerHTML = original;
+                alert("We could not get your location. You can search by city or ZIP code instead."); },
+        { timeout: 10000, maximumAge: 300000 }
+      );
+    });
     // clickable example searches in the empty state
     $("#lookup-results").addEventListener("click", (e) => {
+      if (e.target.closest("#near-clear")) { nearMe = null; run(); return; }
       const chip = e.target.closest(".qchip");
       if (!chip) return;
+      nearMe = null;
       inp.value = chip.dataset.q; if (clr) clr.hidden = false;
+      recentAdd(chip.dataset.q);
       run(); inp.focus();
     });
     run(); // render the empty state on load
   }
 
   function emptyState() {
-    const chips = ["Cleveland Clinic", "Mayo Clinic", "Mount Sinai", "Cedars-Sinai", "Texas", "New York"];
+    const chips = ["Cleveland Clinic", "Mayo Clinic", "Albany", "Chicago", "10021", "Texas"];
+    const recent = recentGet();
     return `<div class="empty-state">
       <div class="empty-ico" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       </div>
       <div class="empty-title">Search 2,800+ U.S. hospitals</div>
-      <div class="empty-sub">Type a hospital name or your state, or try one of these:</div>
+      <div class="empty-sub">Search by hospital name, city, ZIP code or state, or try one of these:</div>
       <div class="quick-chips">${chips.map((c) => `<button type="button" class="qchip" data-q="${c}">${c}</button>`).join("")}</div>
+      ${recent.length ? `<div class="empty-sub recent-lbl">Recent searches</div>
+      <div class="quick-chips">${recent.map((c) => `<button type="button" class="qchip recent" data-q="${c}">${c}</button>`).join("")}</div>` : ""}
+      <details class="why-missing">
+        <summary>Can't find your hospital?</summary>
+        <p>This site covers the ${'2,833'} hospitals that report 30-day readmissions to Medicare. A hospital
+        will not appear if it does not report them, which usually means one of these:</p>
+        <ul>
+          <li><strong>Too few Medicare cases.</strong> Medicare only publishes a measure when a hospital
+            treats enough patients for the figure to be reliable, generally at least 25 in the period.
+            Smaller and rural hospitals often fall below that for some or all conditions.</li>
+          <li><strong>Children's hospitals</strong>, which treat few Medicare patients.</li>
+          <li><strong>Psychiatric, rehabilitation and long-term care hospitals</strong>, which are measured
+            under separate Medicare programmes.</li>
+          <li><strong>Critical access hospitals</strong>, which are exempt from this reporting requirement.</li>
+          <li><strong>Military and Veterans Affairs hospitals</strong>, which report quality separately.</li>
+        </ul>
+        <p>A hospital missing from this site is <strong>not</strong> a sign that it performs badly. It means
+        Medicare has not published a readmission figure we can show you. You can check it directly on
+        <a href="https://www.medicare.gov/care-compare/" target="_blank" rel="noopener">Medicare Care Compare</a>.</p>
+      </details>
     </div>`;
   }
 
   function run() {
     const out = $("#lookup-results");
     const q = $("#search").value.trim().toLowerCase();
-    if (q.length < 2) {
+    if (q.length < 2 && !nearMe) {
       out.innerHTML = emptyState();
       return;
     }
     if (!flags.search) { flags.search = 1; T("search"); }
-    let hits = FAC.filter((f) => matchHospital(f, q));
-    if (!hits.length) {
-      out.innerHTML = `<div class="row muted"><span>No hospitals match “${q}”. Try a different spelling or your state's 2-letter code.</span></div>`;
-      return;
+    let hits, nearNote = "";
+    if (nearMe && q.length < 2) {
+      // Nearest first, within 100 miles. Hospitals without coordinates (about
+      // 4%, mostly newer ZIPs absent from the census file) cannot be placed.
+      hits = FAC.filter((f) => f.lat != null)
+                .map((f) => ({ f, d: milesBetween(nearMe.lat, nearMe.lon, f.lat, f.lon) }))
+                .filter((x) => x.d <= 100)
+                .sort((a, b) => a.d - b.d)
+                .slice(0, 40)
+                .map((x) => { x.f._mi = Math.round(x.d); return x.f; });
+      nearNote = `<div class="near-note">Showing the ${hits.length} closest hospitals within 100 miles.
+        Your location stayed in your browser. <button type="button" class="linkbtn" id="near-clear">Clear</button></div>`;
+      if (!hits.length) {
+        out.innerHTML = `<div class="row muted"><span>No hospitals with reported readmissions within 100 miles. Try searching by state.</span></div>`;
+        return;
+      }
+    } else {
+      hits = FAC.filter((f) => matchHospital(f, q));
+      if (!hits.length) {
+        out.innerHTML = `<div class="row muted"><span>No hospitals match “${q}”. Try a hospital name, city, ZIP code, or your state's 2-letter code.</span></div>`;
+        return;
+      }
     }
     // sort safest-first by the selected condition; un-reported sink to the bottom
-    hits = hits
-      .map((f) => ({ f, r: ratioFor(f, selectedCond) }))
-      .sort((a, b) => {
+    const byDistance = !!(nearMe && q.length < 2);
+    hits = hits.map((f) => ({ f, r: ratioFor(f, selectedCond) }));
+    if (!byDistance) {
+      hits = hits.sort((a, b) => {
         if (a.r == null && b.r == null) return 0;
         if (a.r == null) return 1;
         if (b.r == null) return -1;
         return a.r - b.r;
-      })
-      .slice(0, 40);
+      });
+    }
+    hits = hits.slice(0, 40);
 
     const condLabel = CONDITIONS.find((c) => c.key === selectedCond).label;
-    out.innerHTML = hits
+    out.innerHTML = nearNote + hits
       .map(({ f, r }) => {
         const [cls, lbl] = ratingBand(r);
         const star = f.star && f.star !== "NA" ? "★" + String(f.star) : "no star rating";
+        const place = f.city ? `${f.city}, ${f.state}` : f.state;
+        const dist = f._mi != null ? ` · ${f._mi} mi away` : "";
         const ratioTxt = r == null
           ? (selectedCond === "ALL" ? "" : `not reported for ${condLabel.toLowerCase()}`)
           : `readmission ratio ${r.toFixed(2)}${r > 1 ? " (above 1.0)" : ""}`;
@@ -205,7 +309,7 @@
         return `<details class="hosp">
           <summary>
             <div><strong>${f.name}</strong>
-              <div class="hosp-meta">${f.state} · ${f.type || ""} · ${star}</div>
+              <div class="hosp-meta">${place} · ${f.type || ""} · ${star}${dist}</div>
               <div class="hosp-meta">${ratioTxt}</div>
               ${credLine}
             </div>
