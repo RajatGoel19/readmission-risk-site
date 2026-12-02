@@ -1,10 +1,11 @@
 /* SafeStay Hospital Check service worker.
    Caches the app shell + data so the tool works offline, like a native app. */
-const CACHE = "safestay-v1";
+const CACHE = "safestay-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./css/style.css",
+  "./css/clinical.css",
   "./js/app.js",
   "./js/fx.js",
   "./data/results.json",
