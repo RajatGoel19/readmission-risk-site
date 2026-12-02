@@ -352,8 +352,8 @@
   const STATE_NAMES = { AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "District of Columbia", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming", PR: "Puerto Rico" };
 
   function lerpColor(t) {
-    // 0 -> green, 0.5 -> amber, 1 -> red
-    const stops = [[21, 115, 71], [224, 168, 0], [192, 57, 43]];
+    // 0 -> blue, 0.5 -> slate, 1 -> burnt orange (colour-blind safe, all dark enough for white text)
+    const stops = [[14, 90, 138], [90, 112, 136], [168, 72, 15]];
     t = Math.max(0, Math.min(1, t));
     const seg = t < 0.5 ? 0 : 1, lt = t < 0.5 ? t / 0.5 : (t - 0.5) / 0.5;
     const a = stops[seg], b = stops[seg + 1];
@@ -531,7 +531,7 @@
       arc.style.strokeDasharray = L;
       arc.style.strokeDashoffset = L * (1 - Math.max(0, Math.min(1, p)));
       const t = Math.max(0, Math.min(1, (p - 0.35) / 0.35)); // 0.35..0.70 -> 0..1
-      const pair = t < 0.5 ? [[24, 135, 80], [224, 168, 0]] : [[224, 168, 0], [192, 57, 43]];
+      const pair = t < 0.5 ? [[14, 90, 138], [90, 112, 136]] : [[90, 112, 136], [168, 72, 15]];
       const lt = t < 0.5 ? t / 0.5 : (t - 0.5) / 0.5;
       arc.style.stroke = `rgb(${pair[0].map((v, i) => Math.round(v + (pair[1][i] - v) * lt)).join(",")})`;
     }
