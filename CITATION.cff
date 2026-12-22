@@ -11,6 +11,10 @@ date-released: "2026-12-22"
 url: "https://rajatgoel.me/readmission-risk-site/"
 repository-code: "https://github.com/RajatGoel19/readmission-risk-site"
 license: MIT
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25546614"
+    description: "Hospital table, version 1.0, archived on Zenodo"
 abstract: "A free public website that compares 2,833 U.S. hospitals on 30-day readmissions, overall and for six conditions, using official CMS data."
 references:
   - type: article

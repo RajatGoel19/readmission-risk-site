@@ -38,6 +38,12 @@ designations are not part of the downloadable table.
 Goel R. SafeStay Hospital Check, version 1.0. December 2026.
 https://rajatgoel.me/readmission-risk-site/
 
+The hospital table is archived on Zenodo: Goel R. SafeStay hospital table:
+30-day readmission ratios for 2,833 U.S. hospitals (CMS HRRP fiscal year 2026),
+version 1.0. Zenodo. 2026. https://doi.org/10.5281/zenodo.25546614
+The same table is on Kaggle:
+https://www.kaggle.com/datasets/rajatgoel19/safestay-us-hospital-readmission-ratios-fy2026
+
 The modelling approach is described in: Goel R, Mohammad AF, Vuppala S,
 Viswanadham DP. Readmission prevention in healthcare using AI. Procedia
 Computer Science. 2026. https://doi.org/10.1016/j.procs.2026.10.217
