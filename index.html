@@ -20,8 +20,9 @@
 <link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-icon-152.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="css/style.css?v=mp26"/>
-<link rel="stylesheet" href="css/clinical.css?v=hc1"/>
+<link rel="stylesheet" href="css/style.css?v=v100"/>
+<link rel="stylesheet" href="css/clinical.css?v=v100"/>
+<link rel="stylesheet" href="css/extras.css?v=v100"/>
 <script>document.documentElement.classList.add('fx');
 (function(){try{var t=localStorage.getItem('theme');if(t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <!-- Visit analytics: privacy-friendly, cookieless (GoatCounter).
@@ -48,6 +49,7 @@
       <a href="#protect">Protect yourself</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
+      <a href="#pro">Cite &amp; data</a>
       <a href="#about">About</a>
     </div>
   </div>
@@ -244,7 +246,7 @@
     </div>
     <div class="grid cols-2" style="margin-top:22px">
       <div class="card"><h3><span class="icon">✓</span>Honest &amp; transparent</h3><p>The model is interpretable, every prediction can be traced to specific quality measures, and it's "leakage-free": it never uses information that would let it cheat. We tested it for overfitting and chose a model whose training and validation accuracy stay close. It's research software for comparing hospitals, <strong>not a medical device</strong>.</p></div>
-      <div class="card"><h3><span class="icon">✓</span>Public &amp; reproducible</h3><p>It uses only public CMS data, no private patient records, so any researcher, journalist, or regulator can reproduce it. Methods and code are documented in a companion research repository.</p></div>
+      <div class="card"><h3><span class="icon">✓</span>Public &amp; reproducible</h3><p>It uses only public CMS data, no private patient records, so any researcher, journalist, or regulator can reproduce it. Methods and code for the published study are in a <a href="https://github.com/RajatGoel19/Readmission-Prevention-in-Healthcare-using-AI" target="_blank" rel="noopener">public research repository</a>.</p></div>
       <div class="card"><h3><span class="icon">!</span>Where it is weaker (honest limits)</h3><p>The model is <strong>less accurate for hospitals serving poorer, less-insured, and rural communities</strong>, and at a fixed cut-off it flags those hospitals somewhat more often than it should. This mirrors a long-standing criticism of Medicare's readmission program, that it can penalise hospitals caring for disadvantaged patients. We publish this rather than hide it, and we show each hospital's community context so you can judge it fairly. Compare hospitals serving <em>similar</em> communities where you can. Community context is assigned by the county a hospital sits in, which is only a rough guide to where its patients live. The model has also not been tested on a later year of data, so its accuracy describes agreement with ratings CMS has already published.</p></div>
     </div>
     <div class="grid cols-2" style="margin-top:22px;align-items:start">
@@ -255,6 +257,38 @@
         <p>Two things keep it credible. First, no feature is <strong>derived from</strong> the readmission ratio (every readmission-defining quantity is excluded), so this is correlated quality, not leakage. Second, the CMS star rating partly bakes in readmissions, yet with the star <strong>removed</strong> the model still reaches <strong>0.697</strong> from other measures (deaths, infections, surveys). Those measures also come from the CMS quality system, so this is not a fully independent check. The full model's edge over the star alone is real but modest.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- FOR PROFESSIONALS: DATA, CITATION, FEEDBACK -->
+<section class="section section-tint" id="pro">
+  <div class="container">
+    <div class="eyebrow">For hospitals, researchers and journalists</div>
+    <h2>Use the data, cite the tool, and tell us how you used it.</h2>
+    <p class="lead">Everything here comes from public files, so you can check it, reuse it and build on it.</p>
+    <div class="grid cols-3" style="margin-top:26px;align-items:start">
+      <div class="card">
+        <h3>Download the hospital table</h3>
+        <p>One row for each of the 2,833 hospitals: CMS facility ID, name, location, type, ownership, star rating, the readmission ratio overall and for each of six conditions, and figures for the county the hospital sits in.</p>
+        <p><a class="dl-link" href="data/safestay_hospitals_v1.0.csv" download>Hospital table (CSV)</a><br/>
+          <a class="dl-link" href="docs/SafeStay_methods_v1.0.pdf" target="_blank" rel="noopener">Methods and data dictionary (PDF)</a></p>
+        <p class="muted" style="font-size:.86rem">Nursing designations are left out of the download, because the public directories they are matched from are incomplete.</p>
+      </div>
+      <div class="card">
+        <h3>How to cite</h3>
+        <p class="cite-box" id="cite-text">Goel R. SafeStay Hospital Check, version 1.0. December 2026. https://rajatgoel.me/readmission-risk-site/</p>
+        <p><button type="button" class="linkbtn" id="cite-copy">Copy citation</button></p>
+        <p class="muted" style="font-size:.86rem">The modelling approach is described in: Goel R, Mohammad AF, Vuppala S, Viswanadham DP. Readmission prevention in healthcare using AI. <em>Procedia Computer Science</em>. 2026. <a href="https://doi.org/10.1016/j.procs.2026.10.217" target="_blank" rel="noopener">doi:10.1016/j.procs.2026.10.217</a>. A corrected rerun from December 2026 is released with the <a href="https://doi.org/10.5281/zenodo.25076535" target="_blank" rel="noopener">code and data</a>.</p>
+      </div>
+      <div class="card">
+        <h3>Tell us how you used it</h3>
+        <p>If you used SafeStay in your work, your teaching, your reporting or a conversation with a patient, we would like to know. A few lines are enough: who you are, what you used and what for.</p>
+        <p><a class="dl-link" href="mailto:rajatgoel19@gmail.com?subject=SafeStay%3A%20how%20I%20used%20it&amp;body=Name%3A%0AOrganization%20and%20role%3A%0AWhat%20I%20used%20%28hospital%20lookup%2C%20a%20condition%2C%20the%20data%20download%2C%20a%20printed%20profile%29%3A%0AWhat%20I%20used%20it%20for%3A%0AMay%20SafeStay%20name%20me%20or%20my%20organization%20on%20the%20site%3F%20%28yes%20or%20no%29%3A%0A">Email a short note</a><br/>
+          <a class="dl-link" href="https://github.com/RajatGoel19/readmission-risk-site/issues/new?template=usage-report.md" target="_blank" rel="noopener">Or post it on GitHub</a></p>
+        <p class="muted" style="font-size:.86rem">Corrections are welcome the same way. Nobody is named on this site without their written permission.</p>
+      </div>
+    </div>
+    <p class="muted" style="font-size:.86rem;margin-top:18px">Version 1.0, December 2026. <a href="changelog.html">Change log</a>. Code is under the MIT licence; text and tables are under CC BY 4.0; the CMS files are U.S. government public data. <a href="https://github.com/RajatGoel19/readmission-risk-site" target="_blank" rel="noopener">Source on GitHub</a>.</p>
   </div>
 </section>
 
@@ -273,7 +307,8 @@
         <h3>Who built it</h3>
         <p>Created by <strong>Rajat Goel</strong>, a healthcare data scientist and doctoral researcher in artificial intelligence, as part of a broader effort to use transparent AI to make U.S. healthcare safer, fairer, and more accountable with the data it already collects.</p>
         <p>This tool builds on his peer-reviewed research, <em>"Readmission Prevention in Healthcare using AI"</em> (KES 2026, Elsevier; presented September 2026), which introduced the interpretable, facility-level approach used here. His related published work examines whether the health information patients actually receive is usable: <em>&ldquo;Readability and Clinical Accuracy of AI-Generated Hospital Discharge Instructions: An Audit of Three Large Language Models&rdquo;</em> in the <em>International Journal for Quality in Health Care</em> (Oxford University Press, 2026; <a href="https://doi.org/10.1093/intqhc/mzag140" target="_blank" rel="noopener">doi:10.1093/intqhc/mzag140</a>), and <em>&ldquo;Assessing the Readability of AI-Generated Medication Counselling&rdquo;</em> in <em>Baylor University Medical Center Proceedings</em> (2026; <a href="https://pubmed.ncbi.nlm.nih.gov/42454787/" target="_blank" rel="noopener">PMID 42454787</a>). He also serves as an invited peer reviewer for medical and AI publications.</p>
-        <p class="muted" style="font-size:.9rem">Research methods and reproducible code are maintained in a companion repository. The hospital data shown here is official CMS Care Compare data; this site adds plain-language access and condition-level comparison. <a href="https://rajatgoel19.github.io" target="_blank" rel="noopener">See Rajat's full profile →</a></p>
+        <p class="muted" style="font-size:.9rem">Research methods and code for the published study are in a <a href="https://github.com/RajatGoel19/Readmission-Prevention-in-Healthcare-using-AI" target="_blank" rel="noopener">public research repository</a>. The hospital data shown here is official CMS Care Compare data; this site adds plain-language access and condition-level comparison. <a href="https://rajatgoel19.github.io" target="_blank" rel="noopener">See Rajat's full profile →</a></p>
+        <p class="muted" style="font-size:.9rem"><strong>Independence.</strong> SafeStay is a personal research project, built on the author's own time from public data only. He works as a data analyst at a health system whose hospitals appear in this data. The site uses no employer data and does not represent the views of any employer.</p>
       </div>
     </div>
   </div>
@@ -306,6 +341,7 @@
         <div class="brand" style="margin-bottom:8px"><span class="dot"></span> SafeStay Hospital Check</div>
         <div>Compare hospitals on avoidable readmissions, in plain language.</div>
         <div style="margin-top:6px" id="foot-vintage">Source: CMS Care Compare (official Medicare data).</div>
+        <div style="margin-top:4px">Version 1.0 &middot; December 2026 &middot; <a href="changelog.html">Change log</a> &middot; <a href="#pro">Cite and data</a></div>
         <div style="margin-top:4px"><a href="https://www.medicare.gov/care-compare/" target="_blank" rel="noopener">Medicare Care Compare</a> · <a href="https://data.cms.gov/provider-data/topics/hospitals" target="_blank" rel="noopener">CMS data</a></div>
       </div>
       <div>
@@ -318,6 +354,7 @@
   </div>
 </footer>
 
+<div id="print-profile" aria-hidden="true"></div>
 <div id="compare-bar" class="compare-bar" hidden>
   <span id="compare-count">0 hospitals selected</span>
   <button id="compare-view" disabled>View comparison</button>
@@ -359,8 +396,8 @@
     };
   })();
 </script>
-<script src="js/app.js?v=hc1"></script>
-<script src="js/fx.js?v=hc1" defer></script>
+<script src="js/app.js?v=v100"></script>
+<script src="js/fx.js?v=v100" defer></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {

@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use SafeStay Hospital Check or its hospital table, please cite it as below."
+title: "SafeStay Hospital Check"
+type: software
+authors:
+  - family-names: Goel
+    given-names: Rajat
+    orcid: "https://orcid.org/0009-0003-8332-3584"
+version: "1.0"
+date-released: "2026-12-22"
+url: "https://rajatgoel.me/readmission-risk-site/"
+repository-code: "https://github.com/RajatGoel19/readmission-risk-site"
+license: MIT
+abstract: "A free public website that compares 2,833 U.S. hospitals on 30-day readmissions, overall and for six conditions, using official CMS data."
+references:
+  - type: article
+    title: "Readmission prevention in healthcare using AI"
+    authors:
+      - family-names: Goel
+        given-names: Rajat
+      - family-names: Mohammad
+        given-names: A. F.
+      - family-names: Vuppala
+        given-names: S.
+      - family-names: Viswanadham
+        given-names: D. P.
+    journal: "Procedia Computer Science"
+    year: 2026
+    doi: "10.1016/j.procs.2026.10.217"
