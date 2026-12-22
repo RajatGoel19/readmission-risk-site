@@ -20,6 +20,14 @@
   let selectedCond = "ALL";
   let FAC = [];
   let nearMe = null;   // {lat, lon} once the user opts into geolocation
+  const SITE_VERSION = "1.0";
+  let pinSlug = null;  // hospital opened from a shared link; kept at the top of its results
+  // Stable, readable id for a hospital link: name plus ZIP. Built in the browser
+  // from fields already in the data file, so the file itself carries no new id.
+  function slugFor(f) {
+    return (String(f.name || "") + "-" + String(f.zip || f.state || ""))
+      .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
   // Anonymous engagement counters (never include search text or hospital names)
   const flags = {};
   const T = (n) => { try { if (window.track) window.track(n); } catch (e) {} };
@@ -80,7 +88,16 @@
     .then(([res, model, facilities]) => {
       if (res) renderEvidence(res);
       if (model) buildCalculator(model);
-      if (facilities) { facilities.forEach((f, i) => (f._id = i)); FAC = facilities; wireLookup(); wireCompare(); fillHeroPreview(facilities); buildStateViz(facilities); }
+      if (facilities) {
+        const seen = {};
+        facilities.forEach((f, i) => {
+          f._id = i;
+          let s = slugFor(f);
+          if (seen[s]) s += "-" + (++seen[s]); else seen[s] = 1;
+          f._slug = s;
+        });
+        FAC = facilities; wireLookup(); wireCompare(); wireShare(); fillHeroPreview(facilities); buildStateViz(facilities); applyDeepLink();
+      }
     });
 
   function titleCase(s) {
@@ -173,6 +190,7 @@
     let recentTimer = null;
     inp.addEventListener("input", () => {
       if (clr) clr.hidden = !inp.value;
+      pinSlug = null;
       run();
       // Only remember a query once the user has stopped typing, otherwise every
       // keystroke becomes a "recent search".
@@ -288,7 +306,18 @@
         return a.r - b.r;
       });
     }
+    if (pinSlug) {
+      const pi = hits.findIndex((x) => x.f._slug === pinSlug);
+      if (pi > 0) hits.unshift(hits.splice(pi, 1)[0]);
+    }
+    const total = hits.length;
     hits = hits.slice(0, 40);
+
+    const stCode = byDistance ? null : (STATE_CODES[q] || (q.length === 2 && STATE_NAMES[q.toUpperCase()] ? q.toUpperCase() : null));
+    if (stCode) {
+      nearNote = `<div class="near-note">${total > 40 ? "Showing 40 of " + total : "Showing " + total} hospitals in ${STATE_NAMES[stCode]}, lowest readmission ratio first.
+        <button type="button" class="linkbtn copy-link" data-state="${stCode}">Copy link to this list</button></div>`;
+    }
 
     const condLabel = CONDITIONS.find((c) => c.key === selectedCond).label;
     out.innerHTML = nearNote + hits
@@ -306,7 +335,10 @@
           + `<span class="cred-mini magnet ${f.magnet ? "yes" : "no"}" title="${f.magnet ? "ANCC Magnet recognized for nursing excellence" : "Not Magnet recognized"}">${f.magnet ? "✦ Magnet" : "✗ Magnet"}</span>`
           + `<span class="cred-mini pathway ${f.pathway ? "yes" : "no"}" title="${f.pathway ? "ANCC Pathway to Excellence" : "Not Pathway certified"}">${f.pathway ? "✓ Pathway" : "✗ Pathway"}</span>`
           + `</div>`;
-        return `<details class="hosp">
+        const actions = `<div class="hosp-actions">
+            <button type="button" class="linkbtn copy-link" data-slug="${f._slug}">Copy link to this hospital</button>
+            <button type="button" class="linkbtn print-profile" data-k="${f._id}">Print one-page profile</button></div>`;
+        return `<details class="hosp" data-slug="${f._slug}">
           <summary>
             <div><strong>${f.name}</strong>
               <div class="hosp-meta">${place} · ${f.type || ""} · ${star}${dist}</div>
@@ -317,7 +349,7 @@
               <button type="button" class="cmp-btn${cmp.has(f._id) ? " on" : ""}" data-k="${f._id}">${cmp.has(f._id) ? "✓ Comparing" : "+ Compare"}</button>
               <div class="expand-hint">by condition ▾</div></div>
           </summary>
-          <div class="cond-grid">${condBreakdown(f)}</div>
+          <div class="cond-grid">${condBreakdown(f)}${actions}</div>
         </details>`;
       })
       .join("");
@@ -512,6 +544,112 @@
     $("#compare-content").innerHTML = `<table class="cmp-table"><thead><tr><th>Readmissions</th>${head}</tr></thead><tbody>${body}</tbody></table>
       <p class="muted" style="font-size:.8rem;margin-top:12px">Lower is better. "Ratio" is the official Medicare Excess Readmission Ratio; below 1.0 means fewer readmissions than expected. Blank cells were not reported.</p>`;
     $("#compare-modal").hidden = false;
+  }
+
+  /* ---------- shareable links, citation copy, printable profile ---------- */
+  function linkFor(params) {
+    const u = new URL(location.href);
+    u.search = ""; u.hash = "";
+    Object.keys(params).forEach((k) => { if (params[k]) u.searchParams.set(k, params[k]); });
+    return u.toString();
+  }
+  function copyText(t) {
+    const fallback = () => {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand("copy"); document.body.removeChild(ta); return ok;
+      } catch (e) { return false; }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(t).then(() => true).catch(fallback);
+    }
+    return Promise.resolve(fallback());
+  }
+  function wireShare() {
+    $("#lookup-results").addEventListener("click", (e) => {
+      const cp = e.target.closest(".copy-link");
+      if (cp) {
+        const cond = selectedCond !== "ALL" ? selectedCond : "";
+        const url = cp.dataset.slug ? linkFor({ h: cp.dataset.slug, cond }) : linkFor({ state: cp.dataset.state, cond });
+        copyText(url).then((ok) => flash(ok ? "Link copied" : url));
+        T(cp.dataset.slug ? "copylink-hospital" : "copylink-state");
+        return;
+      }
+      const pr = e.target.closest(".print-profile");
+      if (pr) { printProfile(FAC[+pr.dataset.k]); T("print-profile"); }
+    });
+    const cc = $("#cite-copy");
+    if (cc) cc.addEventListener("click", () => {
+      const txt = ($("#cite-text") || {}).textContent || "";
+      copyText(txt.trim()).then((ok) => flash(ok ? "Citation copied" : "Select the text to copy it"));
+      T("cite-copy");
+    });
+    window.addEventListener("afterprint", () => document.documentElement.classList.remove("print-profile"));
+  }
+  // Open the hospital, state or condition named in a shared link:
+  //   ?h=<hospital-slug>   ?state=NY   optional &cond=HF
+  function applyDeepLink() {
+    let p;
+    try { p = new URLSearchParams(location.search); } catch (e) { return; }
+    const cond = (p.get("cond") || "").toUpperCase();
+    if (cond && CONDITIONS.some((c) => c.key === cond)) {
+      selectedCond = cond;
+      document.querySelectorAll("#condbar .condbtn").forEach((b) => b.classList.toggle("active", b.dataset.k === cond));
+    }
+    const h = (p.get("h") || "").toLowerCase(), st = (p.get("state") || "").toUpperCase();
+    const inp = $("#search"), clr = $("#search-clear");
+    if (h) {
+      const f = FAC.find((x) => x._slug === h);
+      if (!f) { if (cond) run(); return; }
+      inp.value = f.name; if (clr) clr.hidden = false;
+      pinSlug = h; run();
+      const el = document.querySelector('details.hosp[data-slug="' + h + '"]');
+      if (el) { el.open = true; el.classList.add("linked"); if (el.scrollIntoView) el.scrollIntoView({ block: "center" }); }
+      T("deeplink-hospital");
+    } else if (st && STATE_NAMES[st]) {
+      inp.value = st; if (clr) clr.hidden = false; run();
+      const sec = document.getElementById("find");
+      if (sec && sec.scrollIntoView) sec.scrollIntoView();
+      T("deeplink-state");
+    } else if (cond) { run(); }
+  }
+  // One printable page for a single hospital: official CMS figures only.
+  function printProfile(f) {
+    const box = document.getElementById("print-profile");
+    if (!f || !box) return;
+    const NAMES = { HF: "Heart failure", PN: "Pneumonia", COPD: "COPD / lung", AMI: "Heart attack", CABG: "Bypass surgery", HIP_KNEE: "Hip / knee replacement" };
+    const [, olbl] = ratingBand(f.mean_err);
+    const nrep = Object.keys(NAMES).filter((k) => f.cond && f.cond[k] != null).length;
+    const rows = Object.keys(NAMES).map((k) => {
+      const v = f.cond && f.cond[k] != null ? f.cond[k] : null;
+      return `<tr><td>${NAMES[k]}</td><td>${v == null ? "Not reported" : v.toFixed(2)}</td><td>${v == null ? "" : ratingBand(v)[1]}</td></tr>`;
+    }).join("");
+    const place = [f.city, f.state].filter(Boolean).join(", ") + (f.zip ? " " + f.zip : "");
+    const star = f.star && f.star !== "NA" ? `CMS overall star rating: ${f.star} of 5` : "CMS overall star rating: not reported";
+    const bits = [];
+    if (f.ctx && f.ctx.income != null) bits.push(`median household income $${f.ctx.income.toLocaleString()}`);
+    if (f.ctx && f.ctx.uninsured != null) bits.push(`${f.ctx.uninsured}% uninsured`);
+    if (f.ctx && f.ctx.rural != null) bits.push(`${f.ctx.rural}% rural`);
+    const ctx = bits.length ? `<p><strong>County it sits in:</strong> ${bits.join(", ")}.</p>` : "";
+    const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    box.innerHTML = `<div class="pp-brand">SafeStay Hospital Check &middot; hospital readmission profile</div>
+      <h1>${titleCase(f.name)}</h1>
+      <p class="pp-meta">${place} &middot; ${f.type || ""}${f.owner ? " &middot; " + f.owner : ""}<br/>${star}</p>
+      <p class="pp-overall"><strong>Overall: ${olbl}.</strong> Readmission ratio ${f.mean_err.toFixed(2)}, the average of the ${nrep} condition${nrep === 1 ? "" : "s"} this hospital reports.</p>
+      <table class="pp-table"><thead><tr><th>Condition</th><th>Readmission ratio</th><th>Compared with expected</th></tr></thead><tbody>${rows}</tbody></table>
+      ${ctx}
+      <h2>How to read this</h2>
+      <ul>
+        <li>The ratio is Medicare's Excess Readmission Ratio: this hospital's 30-day readmissions compared with what is expected for hospitals treating similar patients. 1.00 is as expected. Below 1.00 is fewer readmissions; above 1.00 is more.</li>
+        <li>"Better than expected" means a ratio below 0.97, "Worse than expected" above 1.03, and "About average" in between.</li>
+        <li>It describes the hospital's average result for Medicare patients. It does not predict what will happen to any one person.</li>
+      </ul>
+      <p class="pp-src"><strong>Source:</strong> CMS Hospital Readmissions Reduction Program, fiscal year 2026 (discharges from 1 July 2021 to 30 June 2024), and CMS Hospital General Information. County figures from County Health Rankings 2025.</p>
+      <p class="pp-src">${linkFor({ h: f._slug })}<br/>SafeStay Hospital Check, version ${SITE_VERSION}. Printed ${today}. General information, not medical advice.</p>`;
+    document.documentElement.classList.add("print-profile");
+    window.print();
   }
 
   let flashT;
