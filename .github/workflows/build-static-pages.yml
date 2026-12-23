@@ -1,0 +1,24 @@
+name: Build plain hospital pages
+
+# Runs only when started by hand from the Actions tab.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the pages from the published table
+        run: python3 tools/build_static.py
+      - name: Save the pages to the repository
+        run: |
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git add hospitals states
+          if git diff --cached --quiet; then echo "Nothing new to save"; exit 0; fi
+          git commit -m "Add a plain page for each hospital and link them from the state pages"
+          git push
