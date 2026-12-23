@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SafeStay data for developers and AI agents</title>
+<meta name="description" content="Where the SafeStay hospital readmission table lives, what each column means, page address patterns, licence and how to cite."/>
+<link rel="canonical" href="https://rajatgoel.me/readmission-risk-site/developers.html"/>
+<meta name="robots" content="index,follow"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="SafeStay Hospital Check"/>
+<meta property="og:title" content="SafeStay data for developers and AI agents"/>
+<meta property="og:description" content="Where the SafeStay hospital readmission table lives, what each column means, page address patterns, licence and how to cite."/>
+<meta property="og:url" content="https://rajatgoel.me/readmission-risk-site/developers.html"/>
+<meta name="twitter:card" content="summary"/>
+<meta name="theme-color" content="#ffffff"/>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"/>
+<link rel="stylesheet" href="css/static.css"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://rajatgoel.me/readmission-risk-site/developers.html","url":"https://rajatgoel.me/readmission-risk-site/developers.html","name":"SafeStay data for developers and AI agents","description":"Where the SafeStay hospital readmission table lives, what each column means, page address patterns, licence and how to cite.","inLanguage":"en","dateModified":"2026-12-23","isPartOf":{"@type":"WebSite","name":"SafeStay Hospital Check","url":"https://rajatgoel.me/readmission-risk-site/"},"author":{"@type":"Person","name":"Rajat Goel","url":"https://rajatgoel.me/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"SafeStay Hospital Check","item":"https://rajatgoel.me/readmission-risk-site/"},{"@type":"ListItem","position":2,"name":"Data for developers and AI agents","item":"https://rajatgoel.me/readmission-risk-site/developers.html"}]}]}</script>
+<script data-goatcounter="https://readmissionrisk.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header><div class="in"><a class="brand" href="">SafeStay Hospital Check</a>
+<nav><a href="">Search hospitals</a><a href="states/">By state</a><a href="developers.html">Data</a></nav></div></header>
+<main>
+<p class="crumb"><a href="./">SafeStay Hospital Check</a> &rsaquo; Data for developers and AI agents</p>
+<h1>SafeStay data for developers and AI agents</h1>
+<p class="lead">SafeStay Hospital Check publishes the 30-day readmission ratios that Medicare released for 2,833 U.S. hospitals (Hospital Readmissions Reduction Program, fiscal year 2026). Everything here is free to read, fetch and reuse with credit.</p>
+<h2>Get the data</h2>
+<ul>
+<li>Full table, one row per hospital (CSV, about 0.5 MB): <a href="data/safestay_hospitals_v1.0.csv">https://rajatgoel.me/readmission-risk-site/data/safestay_hospitals_v1.0.csv</a></li>
+<li>Archived copy with a DOI: <a href="https://doi.org/10.5281/zenodo.25546614">https://doi.org/10.5281/zenodo.25546614</a> (Zenodo)</li>
+<li>Kaggle copy: <a href="https://www.kaggle.com/datasets/rajatgoel19/safestay-us-hospital-readmission-ratios-fy2026">kaggle.com/datasets/rajatgoel19/safestay-us-hospital-readmission-ratios-fy2026</a></li>
+<li>Methods (PDF): <a href="docs/SafeStay_methods_v1.0.pdf">https://rajatgoel.me/readmission-risk-site/docs/SafeStay_methods_v1.0.pdf</a></li>
+</ul>
+<h2>Pages you can read without JavaScript</h2>
+<ul>
+<li>All states: <a href="states/">https://rajatgoel.me/readmission-risk-site/states/</a></li>
+<li>One state: <code>https://rajatgoel.me/readmission-risk-site/states/{two-letter code in lower case}.html</code>, for example <a href="states/ny.html">states/ny.html</a>. Each state page lists every hospital with its overall ratio and its ratio for each condition.</li>
+
+<li>The search tool on the home page needs JavaScript. It accepts links such as <code>https://rajatgoel.me/readmission-risk-site/?state=NY</code> and <code>https://rajatgoel.me/readmission-risk-site/?state=NY&amp;cond=HF</code>.</li>
+</ul>
+<h2>What each column means</h2>
+<div class="wrap"><table><thead><tr><th scope="col">Column</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>cms_facility_id</code></td><td>Medicare&#x27;s six-character facility ID (CCN). Keep it as text: leading zeros matter.</td></tr><tr><td><code>hospital_name</code></td><td>Hospital name as CMS publishes it (capital letters).</td></tr><tr><td><code>city, state, zip</code></td><td>Location. State is the two-letter code.</td></tr><tr><td><code>hospital_type, ownership</code></td><td>As published by CMS.</td></tr><tr><td><code>cms_star_rating</code></td><td>CMS overall star rating, 1 to 5. Blank when CMS gives none.</td></tr><tr><td><code>readmission_ratio_overall</code></td><td>Average of the condition ratios that CMS reported for the hospital.</td></tr><tr><td><code>overall_band</code></td><td>Better than expected (overall below 0.97), Worse than expected (above 1.03), or About average.</td></tr><tr><td><code>conditions_reported</code></td><td>How many of the six conditions have a ratio.</td></tr><tr><td><code>ratio_ami, ratio_hf, ratio_pn, ratio_copd, ratio_cabg, ratio_hip_knee</code></td><td>CMS excess readmission ratio for heart attack, heart failure, pneumonia, COPD, heart bypass surgery, and hip or knee replacement. Blank when CMS reports none.</td></tr><tr><td><code>county_name</code></td><td>County the hospital is in.</td></tr><tr><td><code>county_median_household_income_usd, county_uninsured_pct, county_rural_pct</code></td><td>Public county statistics, for context only.</td></tr></tbody></table></div>
+<h2>How to read a ratio</h2>
+<p>A ratio of 1.00 means the hospital had as many 30-day readmissions as Medicare expected for its mix of patients. Below 1.00 means fewer than expected, and above 1.00 means more. Ratios are CMS's own figures and are copied without change. The overall figure and the three labels are SafeStay's summary of them. A ratio describes a hospital's average result in Medicare data. It does not predict what will happen to any one patient, and this site is not medical advice.</p>
+<h2>Licence and credit</h2>
+<p>The table and the site's text are under the Creative Commons Attribution 4.0 licence (CC BY 4.0). The code is under the MIT licence. Please credit: Goel R. SafeStay hospital table: 30-day readmission ratios for 2,833 U.S. hospitals (CMS HRRP fiscal year 2026). Zenodo; 2026. doi:10.5281/zenodo.25546614.</p>
+<h2>Crawlers</h2>
+<p>All crawlers are welcome, including AI crawlers. There is no rate limit, but the CSV is the quickest way to get every hospital in one request. A site summary for language models is at <a href="https://rajatgoel.me/llms.txt">https://rajatgoel.me/llms.txt</a>.</p>
+<h2>Contact</h2>
+<p>Rajat Goel, <a href="https://rajatgoel.me/">rajatgoel.me</a>. If you use the table, the <a href="./#pro">Cite and data</a> section of the home page has a short form to tell us how.</p>
+
+</main>
+<footer><div class="in">
+<p><strong>Important:</strong> this page is general information to help you compare hospitals. It is not medical advice. The figures describe a hospital's average results in public Medicare data and do not predict what will happen to any one person. Talk to your own doctor or care team about your care.</p>
+<p>Source: Centers for Medicare &amp; Medicaid Services (CMS), Hospital Readmissions Reduction Program, fiscal year 2026. SafeStay Hospital Check version 1.0, December 2026, by <a href="https://rajatgoel.me/">Rajat Goel</a>. Page updated 2026-12-23.</p>
+<p>How to cite: Goel R. SafeStay hospital table: 30-day readmission ratios for 2,833 U.S. hospitals (CMS HRRP fiscal year 2026). Zenodo; 2026. doi:10.5281/zenodo.25546614. <a href="https://doi.org/10.5281/zenodo.25546614">https://doi.org/10.5281/zenodo.25546614</a></p>
+</div></footer>
+</body>
+</html>
