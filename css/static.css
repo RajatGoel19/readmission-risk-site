@@ -1,0 +1,15 @@
+:root{--navy:#0b1f3a;--teal-d:#0f7f90;--ink:#1a2433;--muted:#5b6b7f;--line:#e3e9f0;--bg:#f6f9fc;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+a{color:var(--teal-d)}header{background:var(--navy);color:#fff}header .in,main,footer .in{max-width:1040px;margin:0 auto;padding:0 18px}
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding-top:12px;padding-bottom:12px}
+header a{color:#fff;text-decoration:none}header .brand{font-weight:700;font-size:1.05rem}header nav a{opacity:.9;margin-right:16px;font-size:.95rem}
+main{padding-top:18px;padding-bottom:36px}.crumb{font-size:.9rem;color:var(--muted);margin:0 0 10px}
+h1{font-size:1.7rem;line-height:1.25;margin:.2em 0 .4em;color:var(--navy)}h2{font-size:1.2rem;margin:1.5em 0 .5em;color:var(--navy)}
+.lead{font-size:1.08rem}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+table{border-collapse:collapse;width:100%;background:var(--card)}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.86rem;color:var(--muted);font-weight:600}td.n,th.n{text-align:right;white-space:nowrap}.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;padding:0;list-style:none}.grid li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.btns a{display:inline-block;margin:4px 8px 4px 0;padding:8px 12px;border:1px solid var(--teal-d);border-radius:8px;text-decoration:none}
+.note{color:var(--muted);font-size:.93rem}code{background:#eef3f8;padding:1px 5px;border-radius:4px;font-size:.92em}
+footer{border-top:1px solid var(--line);background:var(--card);color:var(--muted);font-size:.9rem}footer .in{padding-top:16px;padding-bottom:22px}
+@media(max-width:600px){h1{font-size:1.4rem}th,td{padding:7px 8px}}
