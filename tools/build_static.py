@@ -27,8 +27,8 @@ SHORT = ["Heart attack","Heart failure","Pneumonia","COPD","Bypass surgery","Hip
 
 e = lambda s: html.escape(str(s), quote=True)
 
-def title_case(s):  # same rule as the interactive tool (js/app.js titleCase)
-    t = " ".join((w[0].upper() + w[1:]) if w else w for w in str(s).lower().split(" "))
+def title_case(s):  # the interactive tool's rule, plus a capital after a hyphen, slash or bracket
+    t = re.sub(r"(^|[\s\-/(])([a-z])", lambda m: m.group(1) + m.group(2).upper(), str(s).lower())
     return re.sub(r"\b(Hca|Ucla|Ucsf|Nyu|Va|Llc|Ii|Iii|Iv)\b", lambda m: m.group(0).upper(), t)
 
 def slug_for(name, zp, st):
